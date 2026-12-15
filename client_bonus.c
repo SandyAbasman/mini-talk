@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   client.bonus.c                                     :+:      :+:    :+:   */
+/*   client_bonus.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: Asandy <abasifrekesandy@gmail.com>         +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -37,7 +37,11 @@ int	checkstr(char *str)
 void	acknow(int sig)
 {
 	if (sig == SIGUSR1)
-		ft_printf("Server received %d characters", g_len);
+	{
+		ft_putstr_fd("Server received ", 1);
+		ft_putnbr_fd(g_len, 1);
+		ft_putstr_fd(" characters", 1);
+	}
 	exit (1);
 }
 
@@ -89,3 +93,4 @@ int	main(int argc, char **argv)
 	else
 		ft_putendl_fd("Wrong number of arguments : ./client 'pid' 'text'", 2);
 	return (0);
+}

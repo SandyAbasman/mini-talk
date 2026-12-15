@@ -68,7 +68,7 @@ int	main(int argc, char **argv)
 			ft_putstr_fd("Error: Invalid PID Format\n", 2);
 			return (0);
 		}
-		PER = ft_atoi(argv[1]);
+		pid = ft_atoi(argv[1]);
 		while (argv[2][i])
 		{
 			send_data(pid, argv[2][i]);
