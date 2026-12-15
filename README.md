@@ -4,7 +4,7 @@ A client and a server that pass a string from one process to another using UNIX 
 
 ## How it works
 
-`server` takes no arguments. It prints a line of the form `PID: <pid>`, handles `SIGUSR1` and `SIGUSR2` with `signal`, and waits in `pause`. It keeps running until it is stopped. Any other argument count prints `Wrong number of arguments : ./server` to stderr. `server.bonus.c` prints that same line.
+`server` takes no arguments. It prints a line of the form `PID: <pid>`, handles `SIGUSR1` and `SIGUSR2` with `signal`, and waits in `pause`. It keeps running until it is stopped. Any other argument count prints `Wrong number of arguments : ./server` to stderr. `server_bonus.c` prints that same line.
 
 The handler keeps a byte in a `static` character. `SIGUSR1` shifts in a `1` and `SIGUSR2` shifts in a `0`. After eight signals it writes that byte to stdout with `ft_putchar_fd` and starts the next byte. The client sends the most significant bit first and waits 150 microseconds (`usleep(150)`) after every signal. The message is followed by a `'\0'` byte, sent the same way. `ft_putchar_fd` writes that null byte too; a terminal shows nothing for it.
 
@@ -14,13 +14,13 @@ The handler keeps a byte in a `static` character. `SIGUSR1` shifts in a `1` and 
 ./client <pid> "message"
 ```
 
-The PID is accepted when every character is a digit (`isdigit`). Otherwise `client.c` prints `Error: Invalid PID Format` to stderr and returns. `client.bonus.c` prints the same line and still sends. Each byte, including the final `'\0'`, goes out as eight `kill` calls. If `kill` returns `-1`, the client prints `Kill function failed to connect. Check PID.` and exits with status 1. The wrong number of arguments prints `Wrong number of arguments : ./client 'pid' 'text'` to stderr. The bonus client prints that same line.
+The PID is accepted when every character is a digit (`isdigit`). Otherwise `client.c` prints `Error: Invalid PID Format` to stderr and returns. `client_bonus.c` prints the same line and still sends. Each byte, including the final `'\0'`, goes out as eight `kill` calls. If `kill` returns `-1`, the client prints `Kill function failed to connect. Check PID.` and exits with status 1. The wrong number of arguments prints `Wrong number of arguments : ./client 'pid' 'text'` to stderr. The bonus client prints that same line.
 
 ### Bonus
 
-`server.bonus.c` registers the receiver with `sigaction` and `SA_SIGINFO`. When the reconstructed byte is `'\0'`, it waits 300 microseconds and sends `SIGUSR1` to the sender pid in `siginfo_t.si_pid`.
+`server_bonus.c` registers the receiver with `sigaction` and `SA_SIGINFO`. When the reconstructed byte is `'\0'`, it waits 300 microseconds and sends `SIGUSR1` to the sender pid in `siginfo_t.si_pid`.
 
-`client.bonus.c` sends the message the same way, stores `ft_strlen` of the text in the global `g_len` (the terminator is not included), installs a `SIGUSR1` handler, and waits in `pause`. The handler prints `Server received %d characters` with `ft_printf` and exits with status 1.
+`client_bonus.c` sends the message the same way, stores `ft_strlen` of the text in the global `g_len` (the terminator is not included), installs a `SIGUSR1` handler, and waits in `pause`. The handler prints `Server received `, the value of `g_len`, and ` characters` with `ft_putstr_fd` and `ft_putnbr_fd`, then exits with status 1.
 
 ## Build
 
@@ -36,15 +36,13 @@ The Makefile compiles with `gcc -Wall -Wextra -Werror` and links `libft/libft.a`
 | `bonusre` | Runs `fclean`, then `bonus`. |
 | `norm` | Runs `norminette -R CheckForbiddenSourceHeader` on the `.c` files in the repository root. |
 
-`make` stops in `client.c`. The PID from `ft_atoi` is assigned to `PER`, which is not declared, and `send_data` is called with `pid`, which is never assigned. `server.c` itself compiles with the flags above.
-
-`make bonus` stops looking for `client_bonus.c` and `server_bonus.c`. The bonus sources in the repository are `client.bonus.c` and `server.bonus.c`. `client.bonus.c` calls `ft_printf`, which `libft` does not define, and `main` in that file has no closing brace.
+`make`, `make bonus`, `make re`, and `make fclean` complete under `-Wall -Wextra -Werror`. `make` produces `client` and `server`. `make bonus` produces `client_bonus` and `server_bonus` from `client_bonus.c` and `server_bonus.c`. `make re` cleans, then builds `client` and `server` again. `make fclean` removes the object files, `libft.a`, and the binaries `client`, `server`, `client_bonus`, and `server_bonus`.
 
 `make norm` needs `norminette` on `PATH`.
 
 ## Usage
 
-The commands below are the interface written in the sources. `make` and `make bonus` stop before they write the binaries; see [Build](#build).
+The commands below are the interface written in the sources.
 
 Start the server and leave it running:
 
@@ -78,9 +76,9 @@ After the acknowledgement signal, the bonus client prints `Server received %d ch
 ├── Makefile
 ├── README.md
 ├── client.c
-├── client.bonus.c
+├── client_bonus.c
 ├── server.c
-├── server.bonus.c
+├── server_bonus.c
 └── libft/
     ├── Makefile
     ├── libft.h
